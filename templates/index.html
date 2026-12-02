@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A student project dashboard analysing sample student technology usage.">
+    <title>Digital Technology Usage Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">ICT · SEMESTER 1 PROJECT</p>
+                <h1>Digital Technology Usage Analysis</h1>
+                <p class="subtitle">A sample-based view of students' devices, screen time, platforms, and internet usage.</p>
+            </div>
+            <span class="sample-label">Demonstration data</span>
+        </header>
+
+        <section class="stats-grid" aria-label="Summary statistics">
+            <article class="stat-card">
+                <p class="stat-label">Total records</p>
+                <p class="stat-value" id="totalRecords">—</p>
+                <p class="stat-note">Students in the sample</p>
+            </article>
+            <article class="stat-card">
+                <p class="stat-label">Average daily screen time</p>
+                <p class="stat-value" id="averageScreenTime">—</p>
+                <p class="stat-note">Hours per day</p>
+            </article>
+            <article class="stat-card">
+                <p class="stat-label">Average internet usage</p>
+                <p class="stat-value" id="averageInternetUsage">—</p>
+                <p class="stat-note">GB per day</p>
+            </article>
+        </section>
+
+        <section class="charts-grid" aria-label="Usage charts">
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">PLATFORM</p>
+                        <h2>Most-used platforms</h2>
+                    </div>
+                </div>
+                <div class="chart-wrap"><canvas id="platformChart" aria-label="Bar chart of most-used platforms"></canvas></div>
+            </article>
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">DEVICES</p>
+                        <h2>Device distribution</h2>
+                    </div>
+                </div>
+                <div class="chart-wrap"><canvas id="deviceChart" aria-label="Doughnut chart of device types"></canvas></div>
+            </article>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="panel-heading table-heading">
+                <div>
+                    <p class="eyebrow">SAMPLE RECORDS</p>
+                    <h2>Student usage data</h2>
+                </div>
+                <span class="record-count" id="tableRecordCount">Loading records…</span>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Device</th>
+                            <th>Screen time</th>
+                            <th>Most-used platform</th>
+                            <th>Internet usage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr><td colspan="5" class="loading-cell">Loading sample data…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <span>Information and Communication Technology · Semester 1</span>
+            <span>Sample records are fictional and used for demonstration.</span>
+        </footer>
+    </main>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
