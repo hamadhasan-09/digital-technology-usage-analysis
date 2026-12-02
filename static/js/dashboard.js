@@ -3,28 +3,32 @@ let deviceChart;
 
 async function loadDashboard() {
     try {
-        const [summaryResponse, studentsResponse] = await Promise.all([
+        const responses = await Promise.all([
             fetch("/api/summary"),
             fetch("/api/students")
         ]);
 
-        if (!summaryResponse.ok || !studentsResponse.ok) {
+        if (!responses[0].ok || !responses[1].ok) {
             throw new Error("The server could not load the Access database records.");
         }
 
-        const summary = await summaryResponse.json();
-        const students = await studentsResponse.json();
+        const summary = await responses[0].json();
+        const students = await responses[1].json();
 
         document.getElementById("totalRecords").textContent = summary.total_records;
-        document.getElementById("averageScreenTime").textContent = \`\${summary.average_screen_time} h\`;
-        document.getElementById("averageInternetUsage").textContent = \`\${summary.average_internet_usage} GB\`;
-        document.getElementById("tableRecordCount").textContent = \`\${students.length} records\`;
+        document.getElementById("averageScreenTime").textContent =
+            String(summary.average_screen_time) + " h";
+        document.getElementById("averageInternetUsage").textContent =
+            String(summary.average_internet_usage) + " GB";
+        document.getElementById("tableRecordCount").textContent =
+            String(students.length) + " records";
 
         showStudents(students);
         showCharts(summary);
     } catch (error) {
         document.getElementById("studentsTableBody").innerHTML =
-            \`<tr><td colspan="5" class="loading-cell">\${escapeHtml(error.message)}</td></tr>\`;
+            '<tr><td colspan="5" class="loading-cell">' +
+            escapeHtml(error.message) + '</td></tr>';
         document.getElementById("tableRecordCount").textContent = "Database unavailable";
     }
 }
@@ -36,15 +40,15 @@ function showStudents(students) {
         return;
     }
 
-    body.innerHTML = students.map(student => \`
-        <tr>
-            <td>\${escapeHtml(student.student_id)}</td>
-            <td>\${escapeHtml(student.device_type)}</td>
-            <td>\${Number(student.screen_time).toFixed(1)} hours</td>
-            <td>\${escapeHtml(student.platform)}</td>
-            <td>\${Number(student.internet_usage).toFixed(1)} GB</td>
-        </tr>
-    \`).join("");
+    body.innerHTML = students.map(function (student) {
+        return '<tr>' +
+            '<td>' + escapeHtml(student.student_id) + '</td>' +
+            '<td>' + escapeHtml(student.device_type) + '</td>' +
+            '<td>' + Number(student.screen_time).toFixed(1) + ' hours</td>' +
+            '<td>' + escapeHtml(student.platform) + '</td>' +
+            '<td>' + Number(student.internet_usage).toFixed(1) + ' GB</td>' +
+            '</tr>';
+    }).join("");
 }
 
 function showCharts(summary) {
@@ -100,9 +104,15 @@ function showCharts(summary) {
 }
 
 function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-    })[character]);
+    return String(value).replace(/[&<>"']/g, function (character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
 }
 
 document.addEventListener("DOMContentLoaded", loadDashboard);
