@@ -1,5 +1,4 @@
-"""Microsoft Access database connection and basic queries."""
-import pyodbc
+"""Microsoft Access database connection and record queries."""
 
 from config import ACCESS_DB_PATH, ACCESS_DRIVER, TABLE_NAME
 from sample_data import STUDENT_RECORDS
@@ -7,6 +6,13 @@ from sample_data import STUDENT_RECORDS
 
 def get_connection():
     """Open a connection to the project's Microsoft Access database."""
+    try:
+        import pyodbc
+    except ImportError as error:
+        raise RuntimeError(
+            "pyodbc is not installed. Install it to connect to Microsoft Access."
+        ) from error
+
     if not ACCESS_DB_PATH.exists():
         raise FileNotFoundError(
             f"Access database not found: {ACCESS_DB_PATH}. "
@@ -25,48 +31,54 @@ def initialize_database():
     connection = get_connection()
     cursor = connection.cursor()
 
-    existing_table = cursor.tables(table=TABLE_NAME, tableType="TABLE").fetchone()
-    if existing_table is None:
-        cursor.execute(
-            f"""CREATE TABLE {TABLE_NAME} (
-                ID COUNTER PRIMARY KEY,
-                StudentID TEXT(20) NOT NULL,
-                DeviceType TEXT(30),
-                DailyScreenTime DOUBLE,
-                MostUsedPlatform TEXT(50),
-                InternetUsageGB DOUBLE
-            )"""
-        )
-        connection.commit()
+    try:
+        existing_table = cursor.tables(table=TABLE_NAME, tableType="TABLE").fetchone()
 
-    cursor.execute(f"SELECT COUNT(*) FROM {TABLE_NAME}")
-    record_count = cursor.fetchone()[0]
+        if existing_table is None:
+            cursor.execute(
+                f"""CREATE TABLE {TABLE_NAME} (
+                    ID COUNTER PRIMARY KEY,
+                    StudentID TEXT(20) NOT NULL,
+                    DeviceType TEXT(30),
+                    DailyScreenTime DOUBLE,
+                    MostUsedPlatform TEXT(50),
+                    InternetUsageGB DOUBLE
+                )"""
+            )
+            connection.commit()
 
-    if record_count == 0:
-        cursor.executemany(
-            f"""INSERT INTO {TABLE_NAME}
-                (StudentID, DeviceType, DailyScreenTime, MostUsedPlatform, InternetUsageGB)
-                VALUES (?, ?, ?, ?, ?)""",
-            STUDENT_RECORDS,
-        )
-        connection.commit()
+        cursor.execute(f"SELECT COUNT(*) FROM {TABLE_NAME}")
+        record_count = cursor.fetchone()[0]
 
-    cursor.close()
-    connection.close()
+        if record_count == 0:
+            cursor.executemany(
+                f"""INSERT INTO {TABLE_NAME}
+                    (StudentID, DeviceType, DailyScreenTime, MostUsedPlatform, InternetUsageGB)
+                    VALUES (?, ?, ?, ?, ?)""",
+                STUDENT_RECORDS,
+            )
+            connection.commit()
+    finally:
+        cursor.close()
+        connection.close()
 
 
 def get_all_students():
+    """Return all student records as simple dictionaries."""
     connection = get_connection()
     cursor = connection.cursor()
-    cursor.execute(
-        f"""SELECT StudentID, DeviceType, DailyScreenTime,
-                   MostUsedPlatform, InternetUsageGB
-            FROM {TABLE_NAME}
-            ORDER BY StudentID"""
-    )
-    rows = cursor.fetchall()
-    cursor.close()
-    connection.close()
+
+    try:
+        cursor.execute(
+            f"""SELECT StudentID, DeviceType, DailyScreenTime,
+                       MostUsedPlatform, InternetUsageGB
+                FROM {TABLE_NAME}
+                ORDER BY StudentID"""
+        )
+        rows = cursor.fetchall()
+    finally:
+        cursor.close()
+        connection.close()
 
     return [
         {
@@ -78,35 +90,3 @@ def get_all_students():
         }
         for row in rows
     ]
-
-
-def get_summary():
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    cursor.execute(
-        f"""SELECT COUNT(*), AVG(DailyScreenTime), AVG(InternetUsageGB)
-            FROM {TABLE_NAME}"""
-    )
-    row = cursor.fetchone()
-
-    cursor.execute(
-        f"SELECT MostUsedPlatform, COUNT(*) FROM {TABLE_NAME} GROUP BY MostUsedPlatform"
-    )
-    platform_rows = cursor.fetchall()
-
-    cursor.execute(
-        f"SELECT DeviceType, COUNT(*) FROM {TABLE_NAME} GROUP BY DeviceType"
-    )
-    device_rows = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    return {
-        "total_records": int(row[0] or 0),
-        "average_screen_time": round(float(row[1] or 0), 2),
-        "average_internet_usage": round(float(row[2] or 0), 2),
-        "platform_distribution": {str(item[0]): int(item[1]) for item in platform_rows},
-        "device_distribution": {str(item[0]): int(item[1]) for item in device_rows},
-    }
