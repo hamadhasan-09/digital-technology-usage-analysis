@@ -22,6 +22,17 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("<table>", page)
         self.assertNotIn("<script", page.lower())
 
+    def test_dashboard_shows_updated_sections_and_live_findings(self):
+        response = self.client.get("/")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Most-used platform", page)
+        self.assertIn("Key findings", page)
+        self.assertIn("WhatsApp", page)
+        self.assertIn("Smartphone", page)
+        self.assertIn("Student usage records", page)
+
 
 if __name__ == "__main__":
     unittest.main()
