@@ -8,136 +8,164 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <main class="page-shell">
-        <header class="page-header">
-            <div>
-                <p class="eyebrow">ICT · SEMESTER 1 PROJECT</p>
-                <h1>Digital Technology Usage Analysis</h1>
-                <p class="subtitle">A sample-based view of students' devices, screen time, platforms, and internet usage.</p>
-            </div>
-            <span class="sample-label">Data source: {{ data_source }}</span>
+<div class="app-layout">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview">
+            <span class="brand-mark">D</span>
+            <span><strong>Digital Usage</strong><small>STUDENT ANALYTICS</small></span>
+        </a>
+        <p class="nav-caption">WORKSPACE</p>
+        <nav class="main-nav">
+            <a class="nav-link active" href="#overview"><span>01</span>Overview</a>
+            <a class="nav-link" href="#platform-analysis"><span>02</span>Platform analysis</a>
+            <a class="nav-link" href="#device-analysis"><span>03</span>Device analysis</a>
+            <a class="nav-link" href="#student-records"><span>04</span>Student records</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-note"><i></i><div><strong>Local project</strong><small>Offline data dashboard</small></div></div>
+            <p class="sidebar-course">INFORMATION &amp; COMMUNICATION TECHNOLOGY<br>SEMESTER 1 PROJECT</p>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+            {% if data_source == "CSV demonstration data" %}
+                <span class="source-pill demo"><i></i>Demo dataset · {{ summary.total_records }} records</span>
+            {% elif data_source == "Microsoft Access" %}
+                <span class="source-pill connected"><i></i>Microsoft Access connected</span>
+            {% else %}
+                <span class="source-pill"><i></i>{{ data_source }}</span>
+            {% endif %}
         </header>
 
-        {% if notice %}
-        <section class="notice" role="status">
-            {{ notice }}
+        <section class="hero" id="overview">
+            <div>
+                <p class="eyebrow">ICT <span>/</span> SEMESTER 1 PROJECT</p>
+                <h1>Digital Technology Usage Analysis</h1>
+                <p class="subtitle">Understand how students use devices, digital platforms, and the internet.</p>
+            </div>
+            <div class="hero-side"><span>USAGE REPORT</span><strong>Student technology<br>usage overview</strong></div>
         </section>
+
+        {% if notice %}
+        <p class="data-note" role="status"><b>i</b>{{ notice }}</p>
         {% endif %}
 
         <section class="stats-grid" aria-label="Summary statistics">
             <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon blue">#</span><span>DATASET</span></div>
                 <p class="stat-label">Total records</p>
                 <p class="stat-value">{{ summary.total_records }}</p>
-                <p class="stat-note">Students in the dataset</p>
+                <p class="stat-note">Student entries analysed</p>
             </article>
             <article class="stat-card">
-                <p class="stat-label">Average daily screen time</p>
-                <p class="stat-value">{{ summary.average_screen_time }} h</p>
-                <p class="stat-note">Hours per day</p>
+                <div class="stat-top"><span class="stat-icon violet">◷</span><span>DAILY AVERAGE</span></div>
+                <p class="stat-label">Screen time</p>
+                <p class="stat-value">{{ summary.average_screen_time }}<small>h</small></p>
+                <p class="stat-note">Hours per student, per day</p>
             </article>
             <article class="stat-card">
-                <p class="stat-label">Average internet usage</p>
-                <p class="stat-value">{{ summary.average_internet_usage }} GB</p>
-                <p class="stat-note">GB per day</p>
+                <div class="stat-top"><span class="stat-icon teal">↗</span><span>DAILY AVERAGE</span></div>
+                <p class="stat-label">Internet usage</p>
+                <p class="stat-value">{{ summary.average_internet_usage }}<small>GB</small></p>
+                <p class="stat-note">Internet data used per day</p>
             </article>
-        </section>
-
-        <section class="charts-grid" aria-label="Usage summaries">
-            <article class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">PLATFORM</p>
-                        <h2>Most-used platforms</h2>
-                    </div>
-                </div>
+            <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon orange">◎</span><span>TOP PLATFORM</span></div>
+                <p class="stat-label">Most-used platform</p>
                 {% if summary.platform_distribution %}
-                    <div class="bar-list">
-                    {% for item in summary.platform_distribution %}
-                        <div class="bar-item">
-                            <div class="bar-label">
-                                <span>{{ item.name }}</span>
-                                <strong>{{ item.count }} ({{ item.percentage }}%)</strong>
-                            </div>
-                            <div class="bar-track">
-                                <div class="bar-fill" style="width: {{ item.percentage }}%"></div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                    </div>
+                    <p class="stat-value platform-value">{{ summary.platform_distribution[0].name }}</p>
+                    <p class="stat-note">{{ summary.platform_distribution[0].percentage }}% of student records</p>
                 {% else %}
-                    <p class="empty-state">No platform records available.</p>
-                {% endif %}
-            </article>
-
-            <article class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">DEVICES</p>
-                        <h2>Device distribution</h2>
-                    </div>
-                </div>
-                {% if summary.device_distribution %}
-                    <div class="bar-list">
-                    {% for item in summary.device_distribution %}
-                        <div class="bar-item">
-                            <div class="bar-label">
-                                <span>{{ item.name }}</span>
-                                <strong>{{ item.count }} ({{ item.percentage }}%)</strong>
-                            </div>
-                            <div class="bar-track">
-                                <div class="bar-fill device-fill" style="width: {{ item.percentage }}%"></div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="empty-state">No device records available.</p>
+                    <p class="stat-value platform-value">—</p><p class="stat-note">No platform data available</p>
                 {% endif %}
             </article>
         </section>
 
-        <section class="panel table-panel">
-            <div class="panel-heading table-heading">
-                <div>
-                    <p class="eyebrow">STUDENT RECORDS</p>
-                    <h2>Technology usage data</h2>
+        <section class="section-block" aria-label="Usage distribution">
+            <div class="section-heading">
+                <div><p class="eyebrow">BREAKDOWN</p><h2>Usage distribution</h2></div>
+                <p>A comparison of platforms and devices reported by students.</p>
+            </div>
+            <div class="charts-grid">
+                <article class="panel" id="platform-analysis">
+                    <div class="panel-heading"><div><span class="panel-kicker">PLATFORM ANALYSIS</span><h3>Most-used platforms</h3></div><span class="panel-count">{{ summary.platform_distribution|length }} platforms</span></div>
+                    {% if summary.platform_distribution %}
+                    <div class="bar-list">
+                        {% for item in summary.platform_distribution %}
+                        <div class="bar-item">
+                            <div class="bar-label"><span>{{ item.name }}</span><strong>{{ item.count }} <small>({{ item.percentage }}%)</small></strong></div>
+                            <div class="bar-track"><div class="bar-fill platform-fill" style="width: {{ item.percentage }}%"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}<p class="empty-state">No platform records available.</p>{% endif %}
+                </article>
+                <article class="panel" id="device-analysis">
+                    <div class="panel-heading"><div><span class="panel-kicker">DEVICE ANALYSIS</span><h3>Device distribution</h3></div><span class="panel-count">{{ summary.device_distribution|length }} device types</span></div>
+                    {% if summary.device_distribution %}
+                    <div class="bar-list">
+                        {% for item in summary.device_distribution %}
+                        <div class="bar-item">
+                            <div class="bar-label"><span>{{ item.name }}</span><strong>{{ item.count }} <small>({{ item.percentage }}%)</small></strong></div>
+                            <div class="bar-track"><div class="bar-fill device-fill" style="width: {{ item.percentage }}%"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}<p class="empty-state">No device records available.</p>{% endif %}
+                </article>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Key findings</h2></div><p>Highlights calculated from the available records.</p></div>
+            <div class="findings-grid">
+                <article class="finding-card"><span>01</span><div><p class="finding-label">LEADING PLATFORM</p>
+                    {% if summary.platform_distribution %}<h3>{{ summary.platform_distribution[0].name }}</h3><p>Appears most often, with {{ summary.platform_distribution[0].count }} selections.</p>
+                    {% else %}<h3>No data</h3><p>No platform records are available.</p>{% endif %}
+                </div></article>
+                <article class="finding-card"><span>02</span><div><p class="finding-label">LEADING DEVICE</p>
+                    {% if summary.device_distribution %}<h3>{{ summary.device_distribution[0].name }}</h3><p>Accounts for {{ summary.device_distribution[0].percentage }}% of student records.</p>
+                    {% else %}<h3>No data</h3><p>No device records are available.</p>{% endif %}
+                </div></article>
+                <article class="finding-card"><span>03</span><div><p class="finding-label">AVERAGE DAILY USE</p><h3>{{ summary.average_screen_time }} hours</h3><p>Average daily screen time across {{ summary.total_records }} student records.</p></div></article>
+            </div>
+        </section>
+
+        <section class="section-block records-block" id="student-records">
+            <article class="panel table-panel">
+                <div class="panel-heading table-heading">
+                    <div><span class="panel-kicker">SOURCE DATA</span><h3>Student usage records</h3><p class="table-subtitle">Individual device, screen-time, platform, and internet-usage entries.</p></div>
+                    <span class="record-count">{{ students|length }} records</span>
                 </div>
-                <span class="record-count">{{ students|length }} records</span>
-            </div>
-            <div class="table-scroll">
-                <table>
-                    <thead>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Student ID</th><th>Device</th><th>Screen time</th><th>Most-used platform</th><th>Internet usage</th></tr></thead>
+                        <tbody>
+                        {% for student in students %}
                         <tr>
-                            <th>Student ID</th>
-                            <th>Device</th>
-                            <th>Screen time</th>
-                            <th>Most-used platform</th>
-                            <th>Internet usage</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for student in students %}
-                        <tr>
-                            <td>{{ student.student_id }}</td>
-                            <td>{{ student.device_type }}</td>
-                            <td>{{ "%.1f"|format(student.screen_time) }} hours</td>
+                            <td class="student-id">{{ student.student_id }}</td>
+                            <td><span class="device-chip">{{ student.device_type }}</span></td>
+                            <td>{{ "%.1f"|format(student.screen_time) }} <small>hours</small></td>
                             <td>{{ student.platform }}</td>
-                            <td>{{ "%.1f"|format(student.internet_usage) }} GB</td>
+                            <td>{{ "%.1f"|format(student.internet_usage) }} <small>GB</small></td>
                         </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="5" class="loading-cell">No student records are available.</td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                        {% else %}
+                        <tr><td colspan="5" class="empty-table">No student records are available.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footnote">Sample records are fictional and used for demonstration.</div>
+            </article>
         </section>
 
         <footer class="page-footer">
-            <span>Information and Communication Technology · Semester 1</span>
-            <span>Sample records are fictional and used for demonstration.</span>
+            <span>Digital Technology Usage Analysis <b>·</b> ICT Semester 1</span>
+            <span>Python Flask <b>·</b> C++ <b>·</b> Local data</span>
         </footer>
     </main>
+</div>
 </body>
 </html>
