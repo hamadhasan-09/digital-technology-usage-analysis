@@ -30,13 +30,7 @@
     <main class="main-area">
         <header class="topbar">
             <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
-            {% if data_source == "CSV demonstration data" %}
-                <span class="source-pill demo"><i></i>Demo dataset · {{ summary.total_records }} records</span>
-            {% elif data_source == "Microsoft Access" %}
-                <span class="source-pill connected"><i></i>Microsoft Access connected</span>
-            {% else %}
-                <span class="source-pill"><i></i>{{ data_source }}</span>
-            {% endif %}
+            <span class="source-pill demo"><i></i>Sample dataset · {{ summary.total_records }} users</span>
         </header>
 
         <section class="hero" id="overview">
@@ -85,7 +79,7 @@
 
         <section class="section-block" aria-label="Usage distribution">
             <div class="section-heading">
-                <div><p class="eyebrow">BREAKDOWN</p><h2>Usage distribution</h2></div>
+                <div><p class="eyebrow">BREAKDOWN</p><h2>Usage graphs and distribution</h2></div>
                 <p>A comparison of platforms and devices reported by students.</p>
             </div>
             <div class="charts-grid">
@@ -114,6 +108,28 @@
                         {% endfor %}
                     </div>
                     {% else %}<p class="empty-state">No device records available.</p>{% endif %}
+                </article>
+                <article class="panel">
+                    <div class="panel-heading"><div><span class="panel-kicker">SCREEN TIME</span><h3>Daily screen-time ranges</h3></div><span class="panel-count">20 users</span></div>
+                    <div class="bar-list">
+                        {% for item in summary.screen_time_distribution %}
+                        <div class="bar-item">
+                            <div class="bar-label"><span>{{ item.name }}</span><strong>{{ item.count }} <small>({{ item.percentage }}%)</small></strong></div>
+                            <div class="bar-track"><div class="bar-fill platform-fill" style="width: {{ item.percentage }}%"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </article>
+                <article class="panel">
+                    <div class="panel-heading"><div><span class="panel-kicker">INTERNET DATA</span><h3>Daily internet usage ranges</h3></div><span class="panel-count">20 users</span></div>
+                    <div class="bar-list">
+                        {% for item in summary.internet_usage_distribution %}
+                        <div class="bar-item">
+                            <div class="bar-label"><span>{{ item.name }}</span><strong>{{ item.count }} <small>({{ item.percentage }}%)</small></strong></div>
+                            <div class="bar-track"><div class="bar-fill device-fill" style="width: {{ item.percentage }}%"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 </article>
             </div>
         </section>
