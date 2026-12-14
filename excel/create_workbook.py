@@ -42,25 +42,25 @@ def main():
     dashboard["A3"] = "Metric"
     dashboard["B3"] = "Value"
     dashboard["A4"] = "Total student records"
-    dashboard["B4"] = "=COUNTA('Student Data'!A2:A41)"
+    dashboard["B4"] = "=COUNTA('Student Data'!A2:A21)"
     dashboard["A5"] = "Average daily screen time (hours)"
-    dashboard["B5"] = "=AVERAGE('Student Data'!C2:C41)"
+    dashboard["B5"] = "=AVERAGE('Student Data'!C2:C21)"
     dashboard["A6"] = "Average internet usage (GB/day)"
-    dashboard["B6"] = "=AVERAGE('Student Data'!E2:E41)"
+    dashboard["B6"] = "=AVERAGE('Student Data'!E2:E21)"
 
     dashboard["D3"] = "Platform"
     dashboard["E3"] = "Students"
     platforms = sorted({row[3] for row in records[1:]})
     for index, platform in enumerate(platforms, start=4):
         dashboard.cell(index, 4, platform)
-        dashboard.cell(index, 5, f'=COUNTIF(\'Student Data\'!D$2:D$41,D{index})')
+        dashboard.cell(index, 5, f'=COUNTIF(\'Student Data\'!D$2:D$21,D{index})')
 
     dashboard["G3"] = "Device"
     dashboard["H3"] = "Students"
     devices = sorted({row[1] for row in records[1:]})
     for index, device in enumerate(devices, start=4):
         dashboard.cell(index, 7, device)
-        dashboard.cell(index, 8, f'=COUNTIF(\'Student Data\'!B$2:B$41,G{index})')
+        dashboard.cell(index, 8, f'=COUNTIF(\'Student Data\'!B$2:B$21,G{index})')
 
     for cell in [dashboard["A3"], dashboard["B3"], dashboard["D3"], dashboard["E3"], dashboard["G3"], dashboard["H3"]]:
         cell.font = Font(bold=True, color="FFFFFF")
@@ -91,7 +91,7 @@ def main():
     observations["A3"] = "1. Average daily screen time"
     observations["B3"] = '=CONCAT("The average daily screen time is ",TEXT(Dashboard!B5,"0.00")," hours.")'
     observations["A4"] = "2. Most-used platform"
-    observations["B4"] = '=INDEX(Dashboard!D4:D9,MATCH(MAX(Dashboard!E4:E9),Dashboard!E4:E9,0))&" is the most-used platform in this sample."'
+    observations["B4"] = '=INDEX(Dashboard!D4:D8,MATCH(MAX(Dashboard!E4:E8),Dashboard!E4:E9,0))&" is the most-used platform in this sample."'
     observations["A5"] = "3. Most common device"
     observations["B5"] = '=INDEX(Dashboard!G4:G6,MATCH(MAX(Dashboard!H4:H6),Dashboard!H4:H6,0))&" is the most common device in this sample."'
 
