@@ -18,7 +18,8 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Demo dataset", page)
         self.assertIn("STU001", page)
-        self.assertIn("STU040", page)
+        self.assertIn("STU020", page)
+        self.assertNotIn("STU040", page)
         self.assertIn("<table>", page)
         self.assertNotIn("<script", page.lower())
 
@@ -32,6 +33,8 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("WhatsApp", page)
         self.assertIn("Smartphone", page)
         self.assertIn("Student usage records", page)
+        self.assertIn("Daily screen-time ranges", page)
+        self.assertIn("Daily internet usage ranges", page)
 
 
 if __name__ == "__main__":
