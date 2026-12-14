@@ -18,28 +18,27 @@ class AnalysisTests(unittest.TestCase):
         ]
 
     def test_total_record_count(self):
-        result = summarize_students(self.students)
-        self.assertEqual(result["total_records"], 40)
+        self.assertEqual(summarize_students(self.students)["total_records"], 20)
 
     def test_average_screen_time(self):
         result = summarize_students(self.students)
-        expected = sum(record[2] for record in STUDENT_RECORDS) / 40
+        expected = sum(record[2] for record in STUDENT_RECORDS) / 20
         self.assertEqual(result["average_screen_time"], round(expected, 2))
 
     def test_average_internet_usage(self):
         result = summarize_students(self.students)
-        expected = sum(record[4] for record in STUDENT_RECORDS) / 40
+        expected = sum(record[4] for record in STUDENT_RECORDS) / 20
         self.assertEqual(result["average_internet_usage"], round(expected, 2))
 
-    def test_platform_counts_add_up_to_total(self):
+    def test_platform_and_device_counts_match_total(self):
         result = summarize_students(self.students)
-        total = sum(item["count"] for item in result["platform_distribution"])
-        self.assertEqual(total, 40)
+        self.assertEqual(sum(x["count"] for x in result["platform_distribution"]), 20)
+        self.assertEqual(sum(x["count"] for x in result["device_distribution"]), 20)
 
-    def test_device_counts_add_up_to_total(self):
+    def test_range_graph_counts_match_total(self):
         result = summarize_students(self.students)
-        total = sum(item["count"] for item in result["device_distribution"])
-        self.assertEqual(total, 40)
+        self.assertEqual(sum(x["count"] for x in result["screen_time_distribution"]), 20)
+        self.assertEqual(sum(x["count"] for x in result["internet_usage_distribution"]), 20)
 
     def test_empty_data_returns_zero_summary(self):
         result = summarize_students([])
