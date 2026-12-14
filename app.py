@@ -36,7 +36,6 @@ def dashboard():
         "index.html",
         students=students,
         summary=summary,
-        data_source="Sample CSV",
         notice="These 20 records are fictional sample data, not responses collected from real students.",
     )
 
