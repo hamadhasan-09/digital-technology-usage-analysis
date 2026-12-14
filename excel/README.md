@@ -1,6 +1,6 @@
 # Excel Analysis Workbook
 
-The project includes a workbook generator so the Excel file can be recreated from the CSV sample data.
+The workbook generator reads the project's 20 fictional sample records from the CSV file.
 
 1. Install the project requirements with `python -m pip install -r requirements.txt`.
 2. Run `python .\\excel\\create_workbook.py` from the project folder.
@@ -8,8 +8,8 @@ The project includes a workbook generator so the Excel file can be recreated fro
 
 The workbook contains three sheets:
 
-- **Student Data:** the 40 fictional sample records.
+- **Student Data:** 20 fictional sample records.
 - **Dashboard:** total records, average daily screen time, average internet usage, platform counts, device counts, and two charts.
-- **Observations:** three formula-based observations drawn from the sample data.
+- **Observations:** formula-based findings from the sample data.
 
-The records are fictional demonstration data. Replace them only with data collected and approved for the project.
+The records are fictional demonstration data, not real survey responses.
