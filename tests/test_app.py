@@ -16,7 +16,7 @@ class DashboardTests(unittest.TestCase):
         page = response.get_data(as_text=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Demo dataset", page)
+        self.assertIn("Sample dataset", page)
         self.assertIn("STU001", page)
         self.assertIn("STU020", page)
         self.assertNotIn("STU040", page)
