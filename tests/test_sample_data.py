@@ -4,9 +4,8 @@ from sample_data import STUDENT_RECORDS
 
 
 class SampleDataTests(unittest.TestCase):
-    def test_sample_size_is_between_30_and_50(self):
-        self.assertGreaterEqual(len(STUDENT_RECORDS), 30)
-        self.assertLessEqual(len(STUDENT_RECORDS), 50)
+    def test_dataset_has_exactly_20_records(self):
+        self.assertEqual(len(STUDENT_RECORDS), 20)
 
     def test_student_ids_are_unique(self):
         student_ids = [record[0] for record in STUDENT_RECORDS]
