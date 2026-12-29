@@ -2,7 +2,7 @@
 import csv
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, jsonify, render_template
 
 from analysis import summarize_students
 
@@ -25,6 +25,12 @@ def load_students():
             })
 
     return students
+
+
+@app.get("/api/summary")
+def summary_api():
+    """Return the same calculated dashboard summary as JSON."""
+    return jsonify(summarize_students(load_students()))
 
 
 @app.get("/")
