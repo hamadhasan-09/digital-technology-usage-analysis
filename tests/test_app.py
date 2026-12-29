@@ -11,6 +11,15 @@ class DashboardTests(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()
 
+    def test_summary_api_returns_json_metrics(self):
+        response = self.client.get("/api/summary")
+        data = response.get_json()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(data["total_records"], 20)
+        self.assertIn("average_screen_time", data)
+        self.assertEqual(sum(item["count"] for item in data["platform_distribution"]), 20)
+
     def test_dashboard_renders_from_csv_without_javascript(self):
         response = self.client.get("/")
         page = response.get_data(as_text=True)
